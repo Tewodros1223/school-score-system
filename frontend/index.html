@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Score System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Loading School Score System...</p>
+    </div>
+
+    <!-- Header -->
+    <header id="mainHeader">
+        <div class="logo">
+            <h1>School Score System</h1>
+        </div>
+        <div class="header-controls">
+            <div class="user-greeting" id="userGreeting" aria-live="polite"></div>
+            <nav id="desktopNav" class="desktop-nav"></nav>
+            <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+                <svg viewBox="0 0 100 80" width="25" height="25" fill="currentColor">
+                    <rect width="100" height="15" rx="8"></rect>
+                    <rect y="30" width="100" height="15" rx="8"></rect>
+                    <rect y="60" width="100" height="15" rx="8"></rect>
+                </svg>
+            </button>
+        </div>
+        <nav id="mobileNav" class="mobile-nav hidden"></nav>
+    </header>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+        <!-- Login Page -->
+        <div id="loginPage" class="page login-container">
+            <div class="login-card">
+                <h2 class="login-title">System Login</h2>
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" required aria-required="true" placeholder="Enter your username" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" required aria-required="true" placeholder="Enter your password" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="loginButton">
+                        <span class="btn-text">Login</span>
+                        <span class="btn-spinner hidden"></span>
+                    </button>
+                    <div id="loginMessage" class="message" aria-live="assertive"></div>
+                </form>
+                <div class="login-actions">
+                    <button type="button" class="btn btn-secondary" onclick="showChangePasswordModal()">
+                        Change Password
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentPage" class="page dashboard hidden">
+            <div class="dashboard-header">
+                <h2>Student Dashboard</h2>
+                <p>View your academic progress and communicate with teachers</p>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Profile Section -->
+                <div class="card" id="studentProfileCard">
+                    <div class="card-header">
+                        <h3>My Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary" onclick="viewMyProfile()">View Profile Details</button>
+                        <div id="myStudentProfileInfo" class="profile-info hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Scores Section -->
+                <div class="card" id="studentScoresCard">
+                    <div class="card-header">
+                        <h3>My Academic Scores</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="score-controls">
+                            <div class="form-group">
+                                <label for="viewYear">Academic Year:</label>
+                                <select id="viewYear" onchange="populateStudentGradeHistorySelect()"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="viewGrade">Grade:</label>
+                                <select id="viewGrade"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="viewTerm">Term:</label>
+                                <select id="viewTerm">
+                                    <option value="Term 1">Term 1</option>
+                                    <option value="Term 2">Term 2</option>
+                                    <option value="All">All Terms</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="viewScores()">View Scores</button>
+                        <div id="scoresTable" class="scores-display"></div>
+                        <button class="btn btn-secondary" onclick="exportScores()" style="margin-top: 1rem;">
+                            Export as CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Behavior Grades Section -->
+                <div class="card" id="studentBehaviorCard">
+                    <div class="card-header">
+                        <h3>My Behavior Grades</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="score-controls">
+                            <div class="form-group">
+                                <label for="viewBehaviorYear">Academic Year:</label>
+                                <select id="viewBehaviorYear" onchange="populateBehaviorGradeHistorySelect()"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="viewBehaviorGrade">Grade:</label>
+                                <select id="viewBehaviorGrade"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="viewBehaviorTerm">Term:</label>
+                                <select id="viewBehaviorTerm">
+                                    <option value="Term 1">Term 1</option>
+                                    <option value="Term 2">Term 2</option>
+                                    <option value="All">All Terms</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="viewBehaviorGrades()">View Behavior Grades</button>
+                        <div id="behaviorTable" class="behavior-display"></div>
+                    </div>
+                </div>
+
+                <!-- Communication Section -->
+                <div class="card" id="studentCommentsCard">
+                    <div class="card-header">
+                        <h3>Teacher Communication</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="commentTeacher">Select Teacher:</label>
+                            <select id="commentTeacher"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentComment">Your Message:</label>
+                            <textarea id="studentComment" rows="4" placeholder="Write your question or comment..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="sendComment()">Send Message</button>
+                        <div id="studentCommentMsg" class="message"></div>
+                        
+                        <div class="comments-history">
+                            <h4>My Messages</h4>
+                            <div id="studentCommentsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherPage" class="page dashboard hidden">
+            <div class="dashboard-header">
+                <h2>Teacher Dashboard</h2>
+                <p>Manage student scores and respond to inquiries</p>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Profile Section -->
+                <div class="card" id="teacherProfileCard">
+                    <div class="card-header">
+                        <h3>My Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="teacherInfo" class="teacher-info"></div>
+                        <button class="btn btn-primary" onclick="viewMyTeacherProfile()">View Full Profile</button>
+                        <div id="myTeacherProfileInfo" class="profile-info hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Score Entry Section -->
+                <div class="card" id="scoreEntryCard">
+                    <div class="card-header">
+                        <h3>Enter/Update Scores</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="score-controls">
+                            <div class="form-group">
+                                <label for="teacherGrade">Grade:</label>
+                                <select id="teacherGrade"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="teacherSection">Section:</label>
+                                <select id="teacherSection"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="teacherSubject">Subject:</label>
+                                <select id="teacherSubject"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="teacherTerm">Term:</label>
+                                <select id="teacherTerm">
+                                    <option>Term 1</option>
+                                    <option>Term 2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="teacherExam">Exam Type:</label>
+                                <select id="teacherExam">
+                                    <option>Quiz</option>
+                                    <option>Assignment</option>
+                                    <option>Midterm</option>
+                                    <option>Final</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="studentScoresTableContainer" class="scores-table-container"></div>
+                        <div id="teacherMsg" class="message"></div>
+                    </div>
+                </div>
+
+                <!-- Behavior Grading Section -->
+                <div class="card" id="behaviorGradingCard">
+                    <div class="card-header">
+                        <h3>Assign Behavior Grade</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="teacherBehaviorGrade">Grade:</label>
+                            <select id="teacherBehaviorGrade" onchange="populateBehaviorStudentSelects()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherBehaviorSection">Section:</label>
+                            <select id="teacherBehaviorSection" onchange="populateBehaviorStudentSelects()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherBehaviorStudentSelect">Student:</label>
+                            <select id="teacherBehaviorStudentSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherBehaviorScore">Behavior Grade:</label>
+                            <select id="teacherBehaviorScore">
+                                <option value="">Select Grade</option>
+                                <option value="A">A - Excellent</option>
+                                <option value="B">B - Good</option>
+                                <option value="C">C - Satisfactory</option>
+                                <option value="D">D - Needs Improvement</option>
+                                <option value="E">E - Unsatisfactory</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherBehaviorTerm">Term:</label>
+                            <select id="teacherBehaviorTerm">
+                                <option>Term 1</option>
+                                <option>Term 2</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="submitBehaviorGrade()">Submit Behavior Grade</button>
+                        <div id="teacherBehaviorMsg" class="message"></div>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="card" id="teacherCommentsCard">
+                    <div class="card-header">
+                        <h3>Student Messages</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="teacherCommentsContainer" class="comments-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registrar Dashboard -->
+        <div id="registrarPage" class="page dashboard hidden">
+            <div class="dashboard-header">
+                <h2>Registrar Dashboard</h2>
+                <p>Manage student registrations and academic progression</p>
+            </div>
+            
+            <div id="registrarPageContainer" class="dashboard-container">
+                <nav id="registrarSidebar" class="sidebar"></nav>
+                <main id="registrarContent" class="main-content">
+                    <!-- Content will be dynamically loaded -->
+                </main>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminPage" class="page dashboard hidden">
+            <div class="dashboard-header">
+                <h2>Admin Dashboard</h2>
+                <p>Complete system administration and oversight</p>
+            </div>
+            
+            <div id="adminPageContainer" class="dashboard-container">
+                <nav id="adminSidebar" class="sidebar"></nav>
+                <main id="adminContent" class="main-content">
+                    <!-- Content will be dynamically loaded -->
+                </main>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; <span id="copyright-year">2024</span> School Score System</p>
+        <p>Contact: <a href="mailto:support@schoolsystem.edu">support@schoolsystem.edu</a></p>
+    </footer>
+
+    <!-- Modals -->
+    <div id="changePasswordModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change Password</h3>
+                <button class="modal-close" onclick="hideChangePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password:</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password:</label>
+                        <input type="password" id="newPassword" required minlength="8">
+                        <small>Must be at least 8 characters with letters and numbers</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password:</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideChangePasswordModal()">Cancel</button>
+                    </div>
+                    <div id="changePasswordMessage" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/teacher.js"></script>
+    <script src="js/registrar.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
